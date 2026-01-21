@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>QR Sync Scanner</title>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body { font-family: Arial; text-align: center; }
+    #msg { font-size: 24px; color: green; margin-top: 15px; }
+  </style>
+</head>
+<body>
+
+<h2>Multi-Device QR Scanner</h2>
+<div id="reader" style="width:300px;margin:auto;"></div>
+<div id="msg"></div>
+
+<script>
+  const socket = io();
+  const msg = document.getElementById("msg");
+
+  socket.on("scan_success", () => {
+    msg.innerText = "✅ Scanned successfully";
+  });
+
+  const qr = new Html5Qrcode("reader");
+  qr.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: 250 },
+    () => {
+      socket.emit("qr_scanned");
+    }
+  );
+</script>
+
+</body>
+</html>
